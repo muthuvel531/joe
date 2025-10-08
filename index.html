@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taxi Fare Calculator</title>
+    <style>
+        /* General Styling */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Calculator Container */
+        .calculator {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            width: 350px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .calculator:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        /* Input Fields */
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+            text-align: left;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+            outline: none;
+        }
+
+        /* Radio Buttons */
+        .radio-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .radio-group label {
+            display: inline-block;
+            margin-right: 15px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .radio-group input[type="radio"] {
+            margin-right: 5px;
+        }
+
+        /* Vehicle Type and Package Selection */
+        .selection {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .selection select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            display: none;
+        }
+
+        .selection select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.3);
+            outline: none;
+        }
+
+        /* Button */
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+            transform: scale(1.05);
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        /* Result Box */
+        #result-box {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #e9f5ff;
+            border: 1px solid #007bff;
+            border-radius: 8px;
+            font-size: 18px;
+            color: #007bff;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        #result-box.show {
+            opacity: 1;
+        }
+/* Night Mode Styles */
+body.night-mode {
+    background-color: #121212;
+    color: #e0e0e0;
+}
+
+body.night-mode .calculator {
+    background-color: #1e1e1e;
+    box-shadow: 0 8px 16px rgba(255, 255, 255, 0.1);
+}
+
+body.night-mode input,
+body.night-mode select {
+    background-color: #2c2c2c;
+    color: #e0e0e0;
+    border-color: #444;
+}
+
+body.night-mode input:focus,
+body.night-mode select:focus {
+    border-color: #bb86fc;
+    box-shadow: 0 0 8px rgba(187, 134, 252, 0.5);
+}
+
+body.night-mode button {
+    background-color: #bb86fc;
+    color: #121212;
+}
+
+body.night-mode button:hover {
+    background-color: #9c5bff;
+}
+
+body.night-mode #result-box {
+    background-color: #333;
+    color: #bb86fc;
+    border-color: #bb86fc;
+}
+
+        /* Animation for the calculator */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .calculator {
+            animation: fadeIn 0.8s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <button id="themeToggle" style="position: absolute; top: 20px; right: 20px;">🌙 Night Mode</button>
+
+    <div class="calculator">
+        <h1>Taxi Fare Calculator</h1>
+
+        <!-- Distance Input -->
+        <label for="distance">Enter Distance (in km):</label>
+        <input type="number" id="distance" placeholder="km" min="5">
+
+        <!-- Extra Hours Input -->
+        <label for="hours">Enter Extra Hours:</label>
+        <input type="number" id="hours" placeholder="ex hrs" min="0">
+
+        <!-- Radio Buttons for Outstation and Package -->
+        <div class="radio-group">
+            <label>
+                <input type="radio" name="tripType" value="outstation" onclick="showVehicleType()"> Outstation
+            </label>
+            <label>
+                <input type="radio" name="tripType" value="package" onclick="showPackage()"> Package
+            </label>
+        </div>
+
+        <!-- Vehicle Type Selection -->
+        <div class="selection">
+            <select id="vehicleType">
+                <option value="select">SELECT</option>
+                <option value="nonac">SEDAN NON A/C</option>
+                <option value="ac">SEDAN A/C</option>
+                <option value="indcanonac">INDCA NON A/C</option>
+                <option value="indcaac">INDCA A/C</option>
+                <option value="eecononac">EECO NON A/C</option>
+                <option value="eecoac">EECO A/C</option>
+                <option value="suvnonac">SUV NON A/C</option>
+                <option value="suvac">SUV A/C</option>
+                <option value="innvovaac">INNOVA</option>
+            </select>
+        </div>
+
+        <!-- Package Selection -->
+        <div class="selection">
+            <select id="package">
+                <option value="select">SELECT</option>
+                <option value="sedannonac">Sedan Non A/C</option>                                            
+                <option value="sedanac">Sedan A/C</option>
+                <option value="indicanonac">Indica Non A/C</option>
+                <option value="indicaac">Indica A/C</option>
+            </select>
+        </div>
+
+        <!-- Calculate Button -->
+        <button onclick="calculateFare()">Calculate Fare</button>
+        <button id="reset">Reset</button>
+
+        <!-- Result Box -->
+        <div id="result-box"></div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        function showVehicleType() {
+            const vehicleSelect = document.getElementById("vehicleType");
+            const packageSelect = document.getElementById("package");
+            vehicleSelect.style.display = "block";
+            packageSelect.style.display = "none";
+        }
+
+        function showPackage() {
+            const vehicleSelect = document.getElementById("vehicleType");
+            const packageSelect = document.getElementById("package");
+            vehicleSelect.style.display = "none";
+            packageSelect.style.display = "block";
+        }
+
+        function calculateFare() {
+            // Get input values
+            const distance = parseFloat(document.getElementById("distance").value);
+            const extraHours = parseFloat(document.getElementById("hours").value);
+            const tripType = document.querySelector('input[name="tripType"]:checked').value;
+
+            // Validate inputs
+            if (isNaN(distance) || isNaN(extraHours)  || distance < 5 || extraHours < 0) {
+                alert("Please enter valid numbers for distance (minimum 5 km) and extra hours.");
+                return;
+            }
+
+            let totalFare = 0;
+
+            if (tripType === "package") {
+                const package = document.getElementById("package").value;
+                if (package === "select") {
+                    alert("Please select a valid package.");
+                    return;
+                }
+                // Calculate fare based on package selection
+                switch (package) {
+                    case "sedannonac":
+                        totalFare = 140 + distance * 16 + extraHours * 100;
+                        break;
+                    case "sedanac":
+                        totalFare = 140 + distance * 17 + extraHours * 100;
+                        break;
+                    case "indicanonac":
+                        totalFare = 120 + distance * 15 + extraHours * 100;
+                        break;
+                    case "indicaac":
+                        totalFare = 120 + distance * 16 + extraHours * 100;
+                        break;
+                    default:
+                        alert("Invalid package selected.");
+                        return;
+                }
+            } else if (tripType === "outstation") {
+                const vehicleType = document.getElementById("vehicleType").value;
+                if (vehicleType === "select") {
+                    alert("Please select a valid vehicle type.");
+                    return;
+                }
+                // Calculate fare based on vehicle type
+                switch (vehicleType) {
+                    case "nonac":
+                        totalFare = 100 + distance * 13 + extraHours * (distance <= 100 ? 90 : 70);
+                        break;
+                    case "ac":
+                        totalFare = 100 + distance * 14 + extraHours * (distance <= 100 ? 90 : 70);
+                        break;
+                    case "indcanonac":
+                        totalFare = 80 + distance * 12 + extraHours * (distance <= 100 ? 90 : 70);
+                        break;
+                    case "indcaac":
+                        totalFare = 80 + distance * 13 + extraHours * (distance <= 100 ? 90 : 70);
+                        break;
+                    case "eecononac":
+                        totalFare = 270 + distance * 13 + extraHours * (distance <= 100 ? 90 : 70);
+                        break;
+                    case "eecoac":
+                        totalFare = 270 + distance * 14 + extraHours * (distance <= 100 ? 90 : 70);
+                        break;
+                    case "suvnonac":
+                        totalFare = 320 + distance * 15 + extraHours * (distance <= 100 ? 100 : 90);
+                        break;
+                    case "suvac":
+                        totalFare = 320 + distance * 16 + extraHours * (distance <= 100 ? 100 : 90);
+                        break;
+                    case "innvovaac":
+                        totalFare = 600 + distance * 20 + extraHours * 150;
+                        break;
+                    default:
+                        alert("Invalid vehicle type selected.");
+                        return;
+                }
+            } else {
+                alert("Please select a trip type.");
+                return;
+            }
+
+            // Reset Button Event
+            document.getElementById("reset").addEventListener("click", () => {
+                document.location.reload();
+            });
+
+            // Display the result
+            const resultBox = document.getElementById("result-box");
+            resultBox.innerHTML = `Total Fare: ₹${totalFare.toFixed(2)}`;
+            resultBox.classList.add("show");
+        }
+    </script>
+    <script>
+    const themeToggle = document.getElementById("themeToggle");
+    const body = document.body;
+
+    themeToggle.addEventListener("click", () => {
+        body.classList.toggle("night-mode");
+
+        // Change button text/icon depending on mode
+        if (body.classList.contains("night-mode")) {
+            themeToggle.textContent = "☀️ Day Mode";
+        } else {
+            themeToggle.textContent = "🌙 Night Mode";
+        }
+    });
+</script>
+
+</body>
+</html>
